@@ -47,7 +47,7 @@ body{background:#F8F9FF;color:#191C21;font-family:"Plus Jakarta Sans",system-ui,
         <span class="material-symbols-outlined">shuffle</span><span>Xem lá ngẫu nhiên</span>
       </button>
       <span role="status" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-lsecc text-lonsecc font-mono text-[13px] tabular-nums">
-        <span class="material-symbols-outlined">eco</span><span id="leaf-count-text">14 chiếc lá lời chúc</span>
+        <span class="material-symbols-outlined">eco</span><span id="leaf-count-text">1 chiếc lá lời chúc</span>
       </span>
     </div>
   </div>
@@ -136,6 +136,8 @@ body{background:#F8F9FF;color:#191C21;font-family:"Plus Jakarta Sans",system-ui,
             <span class="material-symbols-outlined">eco</span><span>Gửi lời chúc lên cây</span>
           </button>
         </div>
+        <p class="text-xs text-lonv">Họ tên, phòng ban và lời chúc sẽ được hiển thị công khai. Vui lòng không gửi thông tin nhạy cảm.</p>
+        <p id="firebase-status" role="status" aria-live="polite" class="text-xs text-lonv">Đang kết nối cây lời chúc...</p>
         <p id="form-error" role="alert" class="hidden text-xs text-lerr bg-lerrc/50 px-4 py-2 rounded-xl">Vui lòng điền đầy đủ họ tên, phòng ban và lời chúc trước khi gửi.</p>
       </form>
     </article>
@@ -158,23 +160,7 @@ body{background:#F8F9FF;color:#191C21;font-family:"Plus Jakarta Sans",system-ui,
 (function () {
   const COLOR_HEX = { emerald: 0x17A565, cyan: 0x269DBE, blue: 0x2B79C7 };
   const L = (id,name,dept,wish,color,angle,radius,y) => ({id,name,dept,wish,color,angle,radius,y,isNew:false});
-  let wishes = [
-    L(1,'Nguyễn Minh Anh','Phòng Truyền thông & Thương hiệu','Chúc đại gia đình Hòa Bình một mùa xuân rạng rỡ, đoàn kết và vươn cao cùng những công trình biểu tượng mới.','emerald',0.25,2.35,2.85),
-    L(2,'Trần Quốc Bảo','Ban Quản lý Dự án','Kính chúc toàn thể anh chị em sức khỏe dồi dào, bình an và thật nhiều năng lượng tích cực trên mọi công trường.','cyan',0.72,2.75,2.25),
-    L(3,'Phạm Thu Hà','Phòng Tài chính – Kế toán','Năm mới an khang thịnh vượng, mọi kế hoạch đều hanh thông và bứt phá ngoạn mục.','blue',1.25,2.45,2.55),
-    L(4,'Lê Đức Thịnh','Khối Kỹ thuật & Thi công','Chúc anh em kỹ sư luôn vững vàng tay lái, an toàn tuyệt đối và bàn giao công trình đúng tiến độ.','emerald',1.72,2.95,1.95),
-    L(5,'Võ Ngọc Mai','Phòng Nhân sự & Đào tạo','Xuân bắt đầu từ người Hòa Bình — chúc mỗi thành viên luôn tìm thấy niềm vui và sự gắn kết trong công việc.','cyan',2.20,2.20,3.10),
-    L(6,'Hoàng Gia Huy','Khối Thiết kế & Kiến trúc','Chúc năm mới tràn ngập cảm hứng sáng tạo để kiến tạo nên những không gian sống xanh và bền vững.','blue',2.68,2.80,2.35),
-    L(7,'Đặng Thanh Thảo','Phòng Phát triển Kinh doanh','Chúc Hòa Bình đón thật nhiều đối tác mới, hợp đồng lớn và vươn tầm quốc tế trong năm mới.','emerald',3.15,2.40,2.70),
-    L(8,'Bùi Quang Vinh','Ban An toàn Lao động','An toàn là hạnh phúc — chúc mọi người luôn bình an trở về bên gia đình mỗi ngày.','cyan',3.65,3.05,1.85),
-    L(9,'Ngô Phương Linh','Phòng Công nghệ Thông tin','Chúc hệ thống vận hành mượt mà, chuyển đổi số thành công và mọi người luôn tươi trẻ.','blue',4.12,2.30,2.95),
-    L(10,'Trịnh Văn Khải','Khối Vận hành & Thiết bị','Kính chúc ban lãnh đạo và toàn thể đồng nghiệp năm mới phát tài, phát lộc, vạn sự như ý.','emerald',4.58,2.85,2.15),
-    L(11,'Lý Kiều Oanh','Phòng Pháp chế & Tuân thủ','Chúc một năm mới vững bước niềm tin, đồng lòng vượt mọi thử thách và gặt hái thành công.','cyan',5.05,2.50,2.60),
-    L(12,'Đoàn Mạnh Hùng','Ban Chỉ huy Công trường Miền Nam','Từ công trường gửi lời chúc xuân ấm áp đến đại gia đình Hòa Bình trên khắp cả nước.','blue',5.52,2.95,2.05),
-    L(13,'Phan Mỹ Duyên','Phòng Hành chính Quản trị','Chúc mọi người năm mới thật nhiều sức khỏe, gia đình sum vầy và nụ cười luôn nở trên môi.','emerald',5.95,1.95,3.25),
-    L(14,'Vũ Tuấn Kiệt','Ban Đầu tư & Tài chính','Chúc Hòa Bình khởi đầu mùa xuân mới với khí thế mới, tầm cao mới và thành tựu rực rỡ.','cyan',0.45,1.65,3.45)
-  ];
-  wishes = [L(1,'Nguyễn Thị Hà Vi','Đại gia đình Hòa Bình','Chúc mừng 40 năm Hòa Bình! Chúc đại gia đình luôn đoàn kết, vững bước và gặt hái thật nhiều thành công trên chặng đường mới.','emerald',0.8,2.4,2.7)];
+  let wishes = [L(1,'Nguyễn Thị Hà Vi','Đại gia đình Hòa Bình','Chúc mừng 40 năm Hòa Bình! Chúc đại gia đình luôn đoàn kết, vững bước và gặt hái thật nhiều thành công trên chặng đường mới.','emerald',0.8,2.4,2.7)];
   let selectedId = 1, chosenColor = 'emerald', autoRotate = true;
   const $ = (id) => document.getElementById(id);
   const countText=$('leaf-count-text'), readerName=$('reader-name'), readerDept=$('reader-dept'), readerWish=$('reader-wish'),
@@ -260,6 +246,8 @@ body{background:#F8F9FF;color:#191C21;font-family:"Plus Jakarta Sans",system-ui,
       if (orbit.isDragging && orbit.dragDist < 6) { setPtr(e); const h2 = hit(); if (h2.length) selectWish(h2[0].object.userData.wishId); }
       orbit.isDragging = false;
     });
+    canvas.addEventListener('pointercancel', () => { orbit.isDragging = false; hoveredId = null; });
+    canvas.addEventListener('pointerleave', () => { hoveredId = null; });
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); orbit.targetRadius = Math.max(6.2, Math.min(13.5, orbit.targetRadius + e.deltaY*.005)); }, { passive:false });
     window.addEventListener('resize', () => {
       const w2 = stage.clientWidth || 1024, h2 = stage.clientHeight || 540;
@@ -294,31 +282,37 @@ body{background:#F8F9FF;color:#191C21;font-family:"Plus Jakarta Sans",system-ui,
   }
 
   function rebuild3DLeaves() {
+    countText.textContent = wishes.length + ' chiếc lá lời chúc';
     if (!leavesGroup) return;
-    while (leavesGroup.children.length) leavesGroup.remove(leavesGroup.children[0]);
+    const oldGeometries = new Set();
+    leafMeshes.forEach(mesh => {
+      oldGeometries.add(mesh.geometry);
+      mesh.material.dispose();
+      leavesGroup.remove(mesh);
+    });
+    oldGeometries.forEach(geometry => geometry.dispose());
     leafMeshes = [];
     const geo = leafGeo();
-    wishes.forEach((it) => {
+    wishes.forEach((it, index) => {
       const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color:COLOR_HEX[it.color]||COLOR_HEX.emerald, roughness:.45, metalness:.05, side:THREE.DoubleSide }));
       m.position.set(Math.sin(it.angle)*it.radius, it.y, Math.cos(it.angle)*it.radius);
       m.rotation.y = it.angle; m.rotation.x = .25;
-      m.userData = { wishId: it.id, baseRotZ: (it.id%5-2)*.14 };
+      m.userData = { wishId: it.id, baseRotZ: (index%5-2)*.14 };
       if (it.isNew) m.scale.set(.05,.05,.05);
       leavesGroup.add(m); leafMeshes.push(m);
     });
-    countText.textContent = wishes.length + ' chiếc lá lời chúc';
   }
 
   function selectWish(id) {
-    selectedId = id;
     const it = wishes.find((w) => w.id === id) || wishes[0];
     if (!it) return;
+    selectedId = it.id;
     card.classList.remove('hidden');
     readerName.textContent = it.name;
     readerDept.textContent = it.dept;
     readerWish.textContent = '“' + it.wish + '”';
-    readerBadgeText.textContent = it.isNew ? 'Vừa nảy mầm' : 'Lá #' + String(it.id).padStart(2,'0');
-    readerTime.textContent = it.isNew ? 'Vừa được gửi lên cây' : 'Đang xem lời chúc trên cây';
+    readerBadgeText.textContent = it.isNew ? 'Vừa nảy mầm' : 'Lá #' + String(wishes.indexOf(it)+1).padStart(2,'0');
+    readerTime.textContent = it.isNew ? 'Vừa được gửi lên cây' : (it.createdAt ? 'Đã gửi: ' + it.createdAt.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Đang xem lời chúc trên cây');
     readerLeafDot.className = 'w-9 h-9 rounded-full flex items-center justify-center shrink-0 ' + (it.color==='emerald' ? 'bg-leaf-emerald/15 text-leaf-emerald' : it.color==='cyan' ? 'bg-leaf-cyan/15 text-leaf-cyan' : 'bg-leaf-blue/15 text-leaf-blue');
     const tp = Math.PI*2, cur = ((orbit.targetTheta%tp)+tp)%tp;
     let diff = it.angle - cur;
@@ -345,17 +339,160 @@ body{background:#F8F9FF;color:#191C21;font-family:"Plus Jakarta Sans",system-ui,
 
   inputWish.addEventListener('input', () => { charCounter.textContent = inputWish.value.length + '/180'; });
 
-  $('wish-form').addEventListener('submit', (e) => {
+  // Firebase: shared realtime storage (no separate server required).
+  const firebaseConfig = {
+    apiKey: "AIzaSyAG9woK-Zt-66vy8ylF0mHzm0mDVlvO1YI",
+    authDomain: "hbcg-peace.firebaseapp.com",
+    projectId: "hbcg-peace",
+    storageBucket: "hbcg-peace.firebasestorage.app",
+    messagingSenderId: "213580279726",
+    appId: "1:213580279726:web:f9330e2eeda9aac831a23f"
+  };
+  const defaultWishes = [...wishes];
+  const status = $('firebase-status');
+  const submitButton = $('wish-form').querySelector('button[type="submit"]');
+  const buttonLabel = submitButton.querySelector('span:last-child');
+  const originalButtonLabel = buttonLabel.textContent;
+  let firebase = null, ready = false, sending = false, pendingId = null;
+  let lastCloudSignature = null;
+
+  function showError(message) {
+    formError.textContent = message;
+    formError.classList.remove('hidden');
+  }
+  function updateSubmitState() {
+    submitButton.disabled = !ready || sending;
+    submitButton.style.opacity = submitButton.disabled ? '0.6' : '1';
+    buttonLabel.textContent = sending ? 'Đang gửi lời chúc...' : originalButtonLabel;
+  }
+  function errorMessage(error) {
+    switch (error.code) {
+      case 'permission-denied': return 'Firestore chưa cấp quyền. Vui lòng liên hệ quản trị viên.';
+      case 'auth/operation-not-allowed': return 'Firebase chưa bật đăng nhập ẩn danh.';
+      case 'auth/invalid-api-key': return 'Cấu hình Firebase API Key không hợp lệ.';
+      case 'auth/too-many-requests': return 'Có quá nhiều yêu cầu. Vui lòng thử lại sau.';
+      case 'resource-exhausted': return 'Dịch vụ đã đạt giới hạn sử dụng. Vui lòng thử lại sau.';
+      case 'unavailable':
+      case 'auth/network-request-failed': return 'Kết nối mạng không ổn định. Vui lòng thử lại.';
+      default: return 'Không thể kết nối hoặc lưu lời chúc. Vui lòng thử lại.';
+    }
+  }
+  // Derive stable leaf positions from the document ID, shared across devices.
+  function wishPosition(id) {
+    let h = 2166136261;
+    for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+    h >>>= 0;
+    return {
+      angle: (h % 10000) / 10000 * Math.PI * 2,
+      radius: 2.15 + ((h >>> 10) % 1000) / 1000 * .85,
+      y: 2 + ((h >>> 20) % 1000) / 1000 * 1.35
+    };
+  }
+  async function startFirebaseSync() {
+    updateSubmitState();
+    try {
+      // Dynamic imports preserve the original UI even if the SDK fails to load.
+      const [appSDK, store, authSDK] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
+        import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js')
+      ]);
+      const app = appSDK.initializeApp(firebaseConfig);
+      const db = store.getFirestore(app), auth = authSDK.getAuth(app);
+      firebase = { store, authSDK, db, auth };
+      const ref = store.collection(db, 'wishes');
+      const q = store.query(ref, store.orderBy('createdAt', 'asc'));
+      store.onSnapshot(q, { includeMetadataChanges:true }, snapshot => {
+        const cloud = snapshot.docs.filter(d => !d.metadata.hasPendingWrites).map(d => {
+          const data = d.data();
+          return {
+            id: d.id, name: data.name, dept: data.dept, wish: data.wish,
+            color: data.color, createdAt: data.createdAt?.toDate?.() || null,
+            ...wishPosition(d.id), isNew: d.id === pendingId
+          };
+        }).filter(w => typeof w.name === 'string' && typeof w.dept === 'string' &&
+          typeof w.wish === 'string' && Object.hasOwn(COLOR_HEX, w.color));
+        // Ignore metadata-only changes to avoid rebuilding all 3D geometry.
+        const signature = JSON.stringify(cloud.map(({isNew, ...w}) => w));
+        if (signature !== lastCloudSignature) {
+          wishes = [...defaultWishes, ...cloud];
+          lastCloudSignature = signature;
+          if (!wishes.some(w => w.id === hoveredId)) hoveredId = null;
+          rebuild3DLeaves();
+          if (pendingId && wishes.some(w => w.id === pendingId)) {
+            selectWish(pendingId);
+            pendingId = null;
+          } else if (!wishes.some(w => w.id === selectedId)) {
+            const wasHidden = card.classList.contains('hidden');
+            selectWish(wishes[0].id);
+            if (wasHidden) card.classList.add('hidden');
+          }
+        }
+        ready = !snapshot.metadata.fromCache;
+        updateSubmitState();
+        status.textContent = snapshot.metadata.fromCache
+          ? 'Chưa kết nối máy chủ. Đang hiển thị dữ liệu tạm.'
+          : (sending ? 'Đang lưu lời chúc...' : 'Đã kết nối · ' + cloud.length + ' lời chúc được lưu trực tuyến.');
+      }, error => {
+        ready = false;
+        updateSubmitState();
+        status.textContent = 'Không thể đồng bộ cây lời chúc.';
+        showError(errorMessage(error));
+        console.error('Firestore listener:', error);
+      });
+    } catch (error) {
+      ready = false;
+      updateSubmitState();
+      status.textContent = 'Kết nối Firebase thất bại. Vui lòng tải lại trang.';
+      showError(errorMessage(error));
+      console.error('Firebase initialization:', error);
+    }
+  }
+
+  $('wish-form').addEventListener('submit', async e => {
     e.preventDefault();
+    if (sending) return;
+    if (!ready || !firebase) { showError('Chưa kết nối máy chủ. Vui lòng thử lại.'); return; }
     const name = inputName.value.trim(), dept = inputDept.value.trim(), wish = inputWish.value.trim();
-    if (!name || !dept || !wish) { formError.classList.remove('hidden'); return; }
+    if (!name || !dept || !wish || name.length > 60 || dept.length > 60 || wish.length > 180) {
+      showError('Vui lòng điền đầy đủ thông tin: họ tên và phòng ban tối đa 60 ký tự, lời chúc tối đa 180 ký tự.');
+      return;
+    }
+    const color = chosenColor;
     formError.classList.add('hidden');
-    const n = { id: wishes.length+1, name, dept, wish, color: chosenColor,
-      angle: (((orbit.theta+.15)%(Math.PI*2))+Math.PI*2)%(Math.PI*2),
-      radius: 2.15+((wishes.length*.37)%.85), y: 2+((wishes.length*.43)%1.35), isNew: true };
-    wishes.push(n);
-    inputName.value = ''; inputDept.value = ''; inputWish.value = ''; charCounter.textContent = '0/180';
-    rebuild3DLeaves(); selectWish(n.id);
+    sending = true;
+    updateSubmitState();
+    status.textContent = 'Đang gửi lời chúc...';
+    // Prevent edits during an in-flight submission from being lost on success.
+    [inputName, inputDept, inputWish].forEach(input => { input.disabled = true; });
+    try {
+      const { store, authSDK, db, auth } = firebase;
+      await auth.authStateReady();
+      if (!auth.currentUser) await authSDK.signInAnonymously(auth);
+      const ref = store.doc(store.collection(db, 'wishes'));
+      pendingId = ref.id;
+      await store.setDoc(ref, {
+        name, dept, wish, color,
+        uid: auth.currentUser.uid,
+        createdAt: store.serverTimestamp()
+      });
+      inputName.value = ''; inputDept.value = ''; inputWish.value = '';
+      charCounter.textContent = '0/180';
+      if (wishes.some(w => w.id === ref.id)) {
+        selectWish(ref.id);
+        pendingId = null;
+      }
+      status.textContent = 'Gửi lời chúc thành công!';
+    } catch (error) {
+      pendingId = null;
+      showError(errorMessage(error));
+      status.textContent = 'Chưa gửi được lời chúc. Nội dung của bạn vẫn được giữ lại.';
+      console.error('Send wish:', error);
+    } finally {
+      sending = false;
+      [inputName, inputDept, inputWish].forEach(input => { input.disabled = false; });
+      updateSubmitState();
+    }
   });
 
   $('random-leaf-btn').addEventListener('click', () => {
@@ -367,8 +504,10 @@ body{background:#F8F9FF;color:#191C21;font-family:"Plus Jakarta Sans",system-ui,
     selectWish(wishes[(i+1)%wishes.length].id);
   });
 
-  init3DTree();
+  try { init3DTree(); } catch (error) { console.error('3D initialization:', error); }
+  countText.textContent = wishes.length + ' chiếc lá lời chúc';
   selectWish(1);
+  startFirebaseSync();
 })();
 </script>
 </body>
